@@ -1,13 +1,14 @@
 import { useState } from "react";
 import "./ClientPortal.css";
 import { useNavigate } from "react-router-dom";
+import API_URL from "../config/api";
 
 const ClientPortal = () => {
   const [clientCode, setClientCode] = useState("");
   const navigate = useNavigate();
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -17,8 +18,23 @@ const ClientPortal = () => {
       return;
     }
 
-    // Temporary until TrackThree backend is connected
-    navigate("/dashboard");
+    const normalizedCode = clientCode.trim().toUpperCase();
+
+    try {
+      const response = await fetch(
+        `${API_URL}/tracker/validate?clientCode=${encodeURIComponent(normalizedCode)}`,
+      );
+
+      if (!response.ok) {
+        setError("Invalid or inactive client code.");
+        return;
+      }
+
+      localStorage.setItem("clientCode", normalizedCode);
+      navigate("/dashboard");
+    } catch (error) {
+      setError("Unable to connect to the server. Please try again.");
+    }
   };
 
   return (
