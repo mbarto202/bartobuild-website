@@ -7,6 +7,7 @@ const ClientPortal = () => {
   const [clientCode, setClientCode] = useState("");
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -17,6 +18,8 @@ const ClientPortal = () => {
       setError("Please enter your client code.");
       return;
     }
+
+    setIsLoading(true);
 
     const normalizedCode = clientCode.trim().toUpperCase();
 
@@ -32,8 +35,10 @@ const ClientPortal = () => {
 
       localStorage.setItem("clientCode", normalizedCode);
       navigate("/dashboard");
-    } catch (error) {
+    } catch {
       setError("Unable to connect to the server. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -57,7 +62,9 @@ const ClientPortal = () => {
             onChange={(e) => setClientCode(e.target.value)}
           />
 
-          <button type="submit">Continue</button>
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? "Checking..." : "Continue"}
+          </button>
         </form>
 
         {error && <p className="portal-error">{error}</p>}
