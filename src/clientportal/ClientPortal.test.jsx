@@ -3,6 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import ClientPortal from "./ClientPortal";
 
+beforeEach(() => {
+  localStorage.clear();
+});
+
 const renderClientPortal = () => {
   render(
     <MemoryRouter initialEntries={["/client-portal"]}>
@@ -65,4 +69,22 @@ test("stores a valid normalized code and opens the dashboard", async () => {
   );
 
   expect(localStorage.getItem("clientCode")).toBe("TT-DEMO00");
+});
+
+test("shows an error when the backend cannot be reached", async () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error("Network error"));
+
+  renderClientPortal();
+
+  userEvent.type(screen.getByPlaceholderText("Enter client code"), "TT-DEMO00");
+
+  userEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+  expect(
+    await screen.findByText(
+      "Unable to connect to the server. Please try again.",
+    ),
+  ).toBeInTheDocument();
+
+  expect(localStorage.getItem("clientCode")).toBeNull();
 });
