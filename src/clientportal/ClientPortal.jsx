@@ -1,13 +1,15 @@
 import { useState } from "react";
 import "./ClientPortal.css";
 import { useNavigate } from "react-router-dom";
+import API_URL from "../config/api";
 
 const ClientPortal = () => {
   const [clientCode, setClientCode] = useState("");
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -17,8 +19,27 @@ const ClientPortal = () => {
       return;
     }
 
-    // Temporary until TrackThree backend is connected
-    navigate("/dashboard");
+    setIsLoading(true);
+
+    const normalizedCode = clientCode.trim().toUpperCase();
+
+    try {
+      const response = await fetch(
+        `${API_URL}/tracker/validate?clientCode=${encodeURIComponent(normalizedCode)}`,
+      );
+
+      if (!response.ok) {
+        setError("Invalid or inactive client code.");
+        return;
+      }
+
+      localStorage.setItem("clientCode", normalizedCode);
+      navigate("/dashboard");
+    } catch {
+      setError("Unable to connect to the server. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -41,7 +62,9 @@ const ClientPortal = () => {
             onChange={(e) => setClientCode(e.target.value)}
           />
 
-          <button type="submit">Continue</button>
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? "Checking..." : "Continue"}
+          </button>
         </form>
 
         {error && <p className="portal-error">{error}</p>}

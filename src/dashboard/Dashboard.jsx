@@ -4,6 +4,10 @@ import "./dashboard.css";
 const Dashboard = () => {
   const navigate = useNavigate();
   const clientCode = localStorage.getItem("clientCode");
+  const handleLogout = () => {
+    localStorage.removeItem("clientCode");
+    navigate("/client-portal");
+  };
 
   if (!clientCode) {
     return <Navigate to="/client-portal" replace />;
@@ -14,6 +18,9 @@ const Dashboard = () => {
       <div className="dashboard-top-right">
         <button className="auth-btn" onClick={() => navigate("/")}>
           Back to Home
+        </button>
+        <button className="auth-btn" onClick={handleLogout}>
+          Log Out
         </button>
       </div>
 
